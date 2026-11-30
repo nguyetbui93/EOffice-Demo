@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Office Web Application - Demo Prototype</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #f4f6f8; color: #1f2937; display: flex; min-height: 100vh; font-size: 13px; }
+    .sidebar { width: 230px; background: #fff; border-right: 1px solid #e5e7eb; padding: 20px 12px; flex-shrink: 0; }
+    .logo { font-size: 16px; font-weight: 700; color: #111827; padding: 0 10px 16px; border-bottom: 1px solid #f3f4f6; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+    .logo-box { width: 22px; height: 22px; background: #1f2937; border-radius: 4px; }
+    .nav-group { font-size: 11px; font-weight: 600; color: #9ca3af; text-transform: uppercase; padding: 8px 10px 4px; }
+    .nav-item { padding: 9px 10px; border-radius: 6px; color: #4b5563; font-weight: 500; margin-bottom: 3px; cursor: pointer; }
+    .nav-item:hover { background: #f3f4f6; color: #111827; }
+    .nav-item.active { background: #1f2937; color: #fff; }
+    .main-wrapper { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar { height: 56px; background: #fff; border-bottom: 1px solid #e5e7eb; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; }
+    .search-input { width: 300px; padding: 7px 12px; border: 1px solid #d1d5db; border-radius: 6px; background: #f9fafb; }
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+    .avatar { width: 26px; height: 26px; border-radius: 50%; background: #d1d5db; }
+    .btn { padding: 7px 12px; border-radius: 6px; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; }
+    .btn-primary { background: #1f2937; color: #fff; }
+    .btn-primary:hover { background: #374151; }
+    .btn-outline { background: #fff; border-color: #d1d5db; color: #374151; }
+    .btn-sm { padding: 4px 8px; font-size: 12px; }
+    .content { padding: 24px; max-width: 1240px; width: 100%; }
+    .screen { display: none; }
+    .screen.active { display: block; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .page-title { font-size: 19px; font-weight: 600; color: #111827; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+    .stat-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px 18px; }
+    .stat-num { font-size: 22px; font-weight: 700; color: #111827; margin-bottom: 2px; }
+    .stat-lbl { color: #6b7280; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 18px; margin-bottom: 18px; }
+    .card-header { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+    .split-layout { display: grid; grid-template-columns: 220px 1fr; gap: 16px; }
+    .tree-box { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 14px; }
+    .tree-item { padding: 6px 8px; border-radius: 4px; cursor: pointer; margin-bottom: 2px; }
+    .tree-item:hover, .tree-item.active { background: #f3f4f6; font-weight: 600; }
+    .tree-sub { padding-left: 14px; }
+    .tabs { display: flex; gap: 6px; border-bottom: 1px solid #e5e7eb; margin-bottom: 14px; }
+    .tab { padding: 7px 12px; cursor: pointer; color: #6b7280; border-bottom: 2px solid transparent; font-weight: 500; }
+    .tab.active { color: #111827; border-bottom-color: #1f2937; }
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 14px; }
+    .filter-bar input, .filter-bar select { padding: 6px 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid #f3f4f6; }
+    th { color: #6b7280; font-weight: 500; background: #f9fafb; }
+    .badge { padding: 3px 7px; border-radius: 4px; font-size: 11px; font-weight: 500; background: #f3f4f6; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .notice-bar { background: #fef3c7; border: 1px solid #fde68a; color: #92400e; padding: 10px 14px; border-radius: 6px; margin-top: 14px; }
+    .modal-bg { display: none; position: fixed; inset: 0; background: rgba(17,24,39,0.5); align-items: center; justify-content: center; z-index: 50; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; width: 440px; max-width: 92%; border-radius: 8px; padding: 18px; }
+    .modal-hd { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; padding-bottom: 10px; border-bottom: 1px solid #e5e7eb; margin-bottom: 14px; }
+    .fg { margin-bottom: 12px; }
+    .fg label { display: block; font-weight: 500; margin-bottom: 4px; }
+    .fg input, .fg select, .fg textarea { width: 100%; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+    .modal-ft { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="logo"><div class="logo-box"></div><span>E-Office System</span></div>
+    <div class="nav-group">Chung</div>
+    <div class="nav-item active" onclick="go('overview', this)">Tổng quan</div>
+    <div class="nav-group">Nghiệp vụ chính</div>
+    <div class="nav-item" onclick="go('docs', this)">1. Quản lý tài liệu</div>
+    <div class="nav-item" onclick="go('signing', this)">2. Trình ký văn bản</div>
+    <div class="nav-item" onclick="go('requests', this)">3. Quản trị yêu cầu</div>
+    <div class="nav-item" onclick="go('admin', this)">4. Quản trị hệ thống</div>
+  </aside>
+
+  <div class="main-wrapper">
+    <header class="topbar">
+      <input type="text" class="search-input" placeholder="Tìm kiếm hồ sơ, tài liệu, mã phiếu...">
+      <div class="topbar-actions">
+        <button class="btn btn-primary" onclick="modal('mSign',1)">+ Tạo trình ký</button>
+        <div style="display:flex; align-items:center; gap:8px; font-weight:500;"><div class="avatar"></div><span>Nguyễn Văn A</span></div>
+      </div>
+    </header>
+
+    <main class="content">
+      <section id="sc-overview" class="screen active">
+        <div class="page-header">
+          <h1 class="page-title">Tổng quan công việc</h1>
+          <button class="btn btn-outline" onclick="modal('mUpload',1)">Tải tài liệu lên</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num">6</div><div class="stat-lbl">Văn bản chờ ký</div></div>
+          <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Yêu cầu đang xử lý</div></div>
+          <div class="stat-card"><div class="stat-num">2</div><div class="stat-lbl">Hồ sơ sắp quá hạn</div></div>
+          <div class="stat-card"><div class="stat-num">1</div><div class="stat-lbl">Thông báo mới</div></div>
+        </div>
+        <div style="display:grid; grid-template-columns: 2fr 1fr; gap:16px;">
+          <div class="card">
+            <div class="card-header">Hồ sơ cần xử lý gấp</div>
+            <table>
+              <thead><tr><th>Mã HS</th><th>Tiêu đề</th><th>Phân hệ</th><th>Hạn xử lý</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                <tr><td>#TK-104</td><td>Tờ trình phê duyệt ngân sách dự án</td><td>Trình ký</td><td>30/11/2026</td><td><button class="btn btn-primary btn-sm" onclick="modal('mSign',1)">Ký số</button></td></tr>
+                <tr><td>#YC-042</td><td>Cấp laptop cho nhân sự mới</td><td>Yêu cầu</td><td>01/12/2026</td><td><button class="btn btn-outline btn-sm" onclick="modal('mReq',1)">Phê duyệt</button></td></tr>
+                <tr><td>#TL-209</td><td>Quy định lưu trữ hồ sơ pháp lý</td><td>Tài liệu</td><td>02/12/2026</td><td><button class="btn btn-outline btn-sm" onclick="go('docs', document.querySelectorAll('.nav-item')[1])">Xem</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-header">Thông báo mới nhất</div>
+            <div style="padding:8px 0; border-bottom:1px solid #f3f4f6;">• Văn thư đã tiếp nhận #TK-099 để đóng dấu.</div>
+            <div style="padding:8px 0; border-bottom:1px solid #f3f4f6;">• Quản lý cấp trung đã ký nháy #TK-104.</div>
+            <div style="padding:8px 0;">• IT Admin cập nhật cây thư mục Dự án.</div>
+          </div>
+        </div>
+        <div class="notice-bar">Lưu ý: Hệ thống tích hợp chữ ký số VNPT SmartCA. Vui lòng kiểm tra điện thoại khi xác thực ký duyệt.</div>
+      </section>
+
+      <section id="sc-docs" class="screen">
+        <div class="page-header">
+          <h1 class="page-title">1. Quản lý tài liệu nội bộ</h1>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline" onclick="modal('mShare',1)">Phân quyền</button>
+            <button class="btn btn-primary" onclick="modal('mUpload',1)">+ Tải tài liệu mới</button>
+          </div>
+        </div>
+        <div class="split-layout">
+          <div class="tree-box">
+            <div style="font-weight:600; margin-bottom:8px;">Cây thư mục</div>
+            <div class="tree-item active">📁 Tài liệu dùng chung</div>
+            <div class="tree-sub">
+              <div class="tree-item">📂 Quy chế - Quy định</div>
+              <div class="tree-item">📂 Biểu mẫu hành chính</div>
+              <div class="tree-item">📂 Hồ sơ dự án BĐS</div>
+            </div>
+            <div class="tree-item">📁 Tài liệu phòng ban</div>
+            <div class="tree-item">📁 Văn bản ban hành</div>
+          </div>
+          <div class="card">
+            <div class="filter-bar">
+              <input type="text" placeholder="Tìm tên tài liệu, số hiệu...">
+              <select><option>Tất cả định dạng</option><option>PDF</option><option>DOCX</option></select>
+            </div>
+            <table>
+              <thead><tr><th>Mã TL</th><th>Tên tài liệu</th><th>Thư mục</th><th>Ngày ban hành</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+              <tbody>
+                <tr><td>TL-001</td><td>Quy trình trình ký nội bộ v2.0</td><td>Quy chế - Quy định</td><td>15/11/2026</td><td><span class="badge badge-ok">Hiệu lực</span></td><td><button class="btn btn-outline btn-sm" onclick="modal('mShare',1)">Chia sẻ</button></td></tr>
+                <tr><td>TL-002</td><td>Mẫu đề xuất mua sắm thiết bị</td><td>Biểu mẫu hành chính</td><td>20/11/2026</td><td><span class="badge badge-ok">Hiệu lực</span></td><td><button class="btn btn-outline btn-sm" onclick="modal('mShare',1)">Chia sẻ</button></td></tr>
+                <tr><td>TL-003</td><td>Hợp đồng nguyên tắc dịch vụ CNTT</td><td>Hồ sơ dự án BĐS</td><td>25/11/2026</td><td><span class="badge">Lưu trữ</span></td><td><button class="btn btn-outline btn-sm" onclick="modal('mShare',1)">Chia sẻ</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="sc-signing" class="screen">
+        <div class="page-header">
+          <h1 class="page-title">2. Trình ký văn bản điện tử</h1>
+          <button class="btn btn-primary" onclick="modal('mSign',1)">+ Lập tờ trình mới</button>
+        </div>
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active">Chờ tôi duyệt (2)</div>
+            <div class="tab">Tôi đã trình (5)</div>
+            <div class="tab">Chờ văn thư ban hành (1)</div>
+          </div>
+          <table>
+            <thead><tr><th>Số phiếu</th><th>Trích yếu nội dung</th><th>Người trình</th><th>Bước hiện tại</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>TK-2026-88</td><td>Hợp đồng triển khai hệ thống E-Office</td><td>Trần Minh Tuấn</td><td>Quản lý cấp cao ký số</td>
+                <td><span class="badge badge-warn">Chờ ký SmartCA</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="modal('mSign',1)">Ký duyệt</button> <button class="btn btn-outline btn-sm" onclick="modal('mReject',1)">Từ chối</button></td>
+              </tr>
+              <tr>
+                <td>TK-2026-89</td><td>Tờ trình định mức công tác phí</td><td>Lê Thu Hà</td><td>Quản lý cấp trung ký nháy</td>
+                <td><span class="badge badge-warn">Chờ ký nháy</span></td>
+                <td><button class="btn btn-primary btn-sm" onclick="modal('mSign',1)">Ký nháy</button> <button class="btn btn-outline btn-sm" onclick="modal('mReject',1)">Từ chối</button></td>
+              </tr>
+              <tr>
+                <td>TK-2026-85</td><td>Thông báo lịch nghỉ lễ nội bộ</td><td>Phòng Hành chính</td><td>Văn thư đóng dấu</td>
+                <td><span class="badge badge-ok">Đã duyệt</span></td>
+                <td><button class="btn btn-outline btn-sm" onclick="alert('Văn thư đã đóng dấu ban hành!')">Ban hành</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sc-requests" class="screen">
+        <div class="page-header">
+          <h1 class="page-title">3. Quản trị yêu cầu dịch vụ nội bộ</h1>
+          <button class="btn btn-primary" onclick="modal('mReq',1)">+ Tạo phiếu yêu cầu</button>
+        </div>
+        <div class="card">
+          <div class="tabs">
+            <div class="tab active">Tất cả yêu cầu</div>
+            <div class="tab">Cần phê duyệt</div>
+            <div class="tab">Đang thực hiện</div>
+          </div>
+          <table>
+            <thead><tr><th>Mã YC</th><th>Tiêu đề yêu cầu</th><th>Nhóm dịch vụ</th><th>Người yêu cầu</th><th>Bộ phận xử lý</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              <tr><td>YC-501</td><td>Cấp laptop cho nhân sự mới</td><td>Hạ tầng IT</td><td>Phạm Lan Anh</td><td>Phòng IT</td><td><span class="badge badge-warn">Chờ duyệt</span></td><td><button class="btn btn-primary btn-sm" onclick="modal('mReq',1)">Duyệt</button></td></tr>
+              <tr><td>YC-502</td><td>Cấp quyền thư mục Dự án Khu Nam</td><td>Phân quyền</td><td>Ngô Quốc Bảo</td><td>IT Admin</td><td><span class="badge">Đang xử lý</span></td><td><button class="btn btn-outline btn-sm" onclick="modal('mReq',1)">Cập nhật</button></td></tr>
+              <tr><td>YC-498</td><td>Đặt phòng họp lớn & thiết bị</td><td>Hành chính</td><td>Đỗ Mai Hương</td><td>Văn phòng</td><td><span class="badge badge-ok">Hoàn thành</span></td><td><button class="btn btn-outline btn-sm">Chi tiết</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="sc-admin" class="screen">
+        <div class="page-header">
+          <h1 class="page-title">4. Quản trị hệ thống & Phân quyền</h1>
+          <button class="btn btn-primary" onclick="alert('Đã đồng bộ dữ liệu nhân sự từ HRM!')">Đồng bộ HRM</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-num">2,014</div><div class="stat-lbl">Tài khoản (HRM)</div></div>
+          <div class="stat-card"><div class="stat-num">8</div><div class="stat-lbl">Nhóm vai trò</div></div>
+          <div class="stat-card"><div class="stat-num">14</div><div class="stat-lbl">Luồng trình ký</div></div>
+          <div class="stat-card"><div class="stat-num">2</div><div class="stat-lbl">API (SmartCA, M365)</div></div>
+        </div>
+        <div class="card">
+          <div class="card-header">Ma trận phân quyền vai trò (RBAC)</div>
+          <table>
+            <thead><tr><th>Vai trò</th><th>Xem tài liệu</th><th>Tạo trình ký</th><th>Ký số SmartCA</th><th>Ban hành VB</th><th>Cấu hình HT</th></tr></thead>
+            <tbody>
+              <tr><td>CBNV</td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+              <tr><td>Quản lý các cấp</td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox"></td></tr>
+              <tr><td>Văn thư</td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox" checked></td><td><input type="checkbox"></td></tr>
+              <tr><td>IT Admin</td><td><input type="checkbox" checked></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox"></td><td><input type="checkbox" checked></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:14px; text-align:right;"><button class="btn btn-primary" onclick="alert('Đã lưu phân quyền!')">Lưu thay đổi</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="mSign" class="modal-bg"><div class="modal"><div class="modal-hd"><span>Ký số VNPT SmartCA</span><span style="cursor:pointer" onclick="modal('mSign',0)">✕</span></div><div class="fg"><label>Hình thức ký</label><select><option>Ký số phê duyệt chính thức</option><option>Ký nháy kiểm tra</option></select></div><div class="fg"><label>Ý kiến phê duyệt</label><textarea rows="2" placeholder="Nhập ghi chú..."></textarea></div><div class="modal-ft"><button class="btn btn-outline" onclick="modal('mSign',0)">Hủy</button><button class="btn btn-primary" onclick="modal('mSign',0);alert('Đã gửi yêu cầu ký số tới app SmartCA!')">Xác nhận ký</button></div></div></div>
+  <div id="mReject" class="modal-bg"><div class="modal"><div class="modal-hd"><span>Từ chối hồ sơ</span><span style="cursor:pointer" onclick="modal('mReject',0)">✕</span></div><div class="fg"><label>Lý do trả lại (*)</label><textarea rows="2" placeholder="Nhập lý do..."></textarea></div><div class="modal-ft"><button class="btn btn-outline" onclick="modal('mReject',0)">Đóng</button><button class="btn btn-primary" onclick="modal('mReject',0);alert('Đã trả lại hồ sơ!')">Xác nhận</button></div></div></div>
+  <div id="mUpload" class="modal-bg"><div class="modal"><div class="modal-hd"><span>Tải tài liệu lên</span><span style="cursor:pointer" onclick="modal('mUpload',0)">✕</span></div><div class="fg"><label>Tên tài liệu</label><input type="text" placeholder="Nhập tên..."></div><div class="fg"><label>Chọn tệp</label><input type="file"></div><div class="modal-ft"><button class="btn btn-outline" onclick="modal('mUpload',0)">Hủy</button><button class="btn btn-primary" onclick="modal('mUpload',0);alert('Đã tải lên!')">Lưu</button></div></div></div>
+  <div id="mShare" class="modal-bg"><div class="modal"><div class="modal-hd"><span>Chia sẻ & Phân quyền</span><span style="cursor:pointer" onclick="modal('mShare',0)">✕</span></div><div class="fg"><label>Phòng ban / Nhân sự</label><input type="text" placeholder="Nhập email..."></div><div class="modal-ft"><button class="btn btn-outline" onclick="modal('mShare',0)">Đóng</button><button class="btn btn-primary" onclick="modal('mShare',0);alert('Đã cập nhật quyền!')">Áp dụng</button></div></div></div>
+  <div id="mReq" class="modal-bg"><div class="modal"><div class="modal-hd"><span>Phê duyệt & Phân công yêu cầu</span><span style="cursor:pointer" onclick="modal('mReq',0)">✕</span></div><div class="fg"><label>Nhân sự đầu mối</label><select><option>Trần Văn Nam (IT)</option><option>Lê Thị Mai (Hành chính)</option></select></div><div class="modal-ft"><button class="btn btn-outline" onclick="modal('mReq',0)">Hủy</button><button class="btn btn-primary" onclick="modal('mReq',0);alert('Đã duyệt yêu cầu!')">Phê duyệt</button></div></div></div>
+
+  <script>
+    function go(id, el) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('sc-' + id).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+    }
+    function modal(id, show) {
+      document.getElementById(id).classList.toggle('open', !!show);
+    }
+  </script>
+</body>
+</html>
