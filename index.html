@@ -1390,7 +1390,7 @@ var signOpinions=[
   {name:'Phòng Pháp chế – Lê Hoàng Anh', ini:'LA', time:'28/11/2026 09:05', text:'Điều 7 cần bổ sung phạt chậm bàn giao.', verdict:'Đồng ý có góp ý'}
 ];
 function iniOf(name){ var p=name.trim().split(' '); return (p[p.length-1].charAt(0)+(p.length>1?p[0].charAt(0):'')).toUpperCase(); }
-function signStepText(step){ var m={'Tham mưu':'Tham mưu — chờ Phòng Pháp chế cho ý kiến','Kiểm soát':'Kiểm soát — chờ Trưởng phòng kiểm soát','Phê duyệt':'Phê duyệt — chờ Phó Tổng Giám đốc Phạm Quốc Bảo ký số','Hoàn tất':'Hoàn tất — chờ Văn thư ban hành'}; return m[step]||step; }
+function signStepText(step){ var m={'Tham mưu':'Tham mưu — chờ Phòng Pháp chế cho ý kiến','Kiểm soát':'Kiểm soát — chờ Trưởng phòng kiểm soát','Phê duyệt':'Phê duyệt — chờ Phó Tổng Giám đốc Phạm Quốc Bảo ký số','Hoàn tất':'Hoàn tất — chờ người tạo nhận kết quả'}; return m[step]||step; }
 function delegatedApprovalMark(r){ if(currentUser().key!=='ha') return ''; if(r[3]===currentUser().name) return ''; /* Người tạo không tự phê duyệt văn bản của mình, kể cả phê duyệt thay */ if(r[4]!=='Phê duyệt'||r[6]!=='Chờ phê duyệt') return ''; if(['Tờ trình','Đề xuất'].indexOf(r[2])<0) return ''; return ' <span class="tag">Được ủy quyền</span><div class="caption">Phê duyệt thay Phạm Quốc Bảo</div>'; }
 
 /* S-03 Chi tiết trình ký */
@@ -1400,16 +1400,16 @@ function scrSignDetail(){
   var signed0318 = st0318==='Đã ký'||st0318==='Đã phê duyệt';
   var stepIdx = signed0318 ? 5 : ({'Tham mưu':2,'Kiểm soát':3,'Phê duyệt':4,'Hoàn tất':5}[SIGN_ROWS[0][4]]||4);
   var isApprover0318 = currentUser().key==='bao'; /* Người phê duyệt/ký được chỉ định cho TK-2026-0318: Phó Tổng Giám đốc Phạm Quốc Bảo (Q-08 bước 3b; chứng thư VNPT SmartCA · Phạm Quốc Bảo) */
-  var stepActors = ['Nguyễn Thu Hà','Phòng Pháp chế','Trần Minh Đức', isApprover0318?'Bạn':'Phạm Quốc Bảo','Văn thư']; /* tên người xử lý từng mốc — khớp Lịch sử xử lý: Thu Hà gửi · Phòng Pháp chế cho ý kiến (Lê Hoàng Anh) · Trần Minh Đức kiểm soát: Đạt · Bảo phê duyệt/ký · Văn thư ban hành */
-  var stepper = '<div class="stepper">' + ['Tạo văn bản','Tham mưu','Kiểm soát','Phê duyệt','Ban hành'].map(function(l,i){
+  var stepActors = ['Nguyễn Thu Hà','Phòng Pháp chế','Trần Minh Đức', isApprover0318?'Bạn':'Phạm Quốc Bảo','Nguyễn Thu Hà']; /* tên người xử lý từng mốc — khớp Lịch sử xử lý: Thu Hà gửi · Phòng Pháp chế cho ý kiến (Lê Hoàng Anh) · Trần Minh Đức kiểm soát: Đạt · Bảo phê duyệt/ký · Văn thư ban hành */
+  var stepper = '<div class="stepper">' + ['Tạo văn bản','Tham mưu','Kiểm soát','Phê duyệt','Nhận kết quả'].map(function(l,i){
     var n=i+1; var cls = n<stepIdx?'done':(n===stepIdx?'current':'');
     var dot = n<stepIdx?'✓':String(n);
     return '<div class="step '+cls+'"><span class="dot">'+dot+'</span><div class="lbl">'+l+'</div><div class="who">'+esc(stepActors[i])+'</div></div>';
   }).join('') + '</div>';
-  var stepOwner = {'Tham mưu':'chờ Phòng Pháp chế cho ý kiến','Kiểm soát':'chờ Trưởng phòng kiểm soát','Phê duyệt':'chờ Phó Tổng Giám đốc Phạm Quốc Bảo phê duyệt và ký số','Hoàn tất':'chờ Văn thư ban hành'}[SIGN_ROWS[0][4]]||'';
+  var stepOwner = {'Tham mưu':'chờ Phòng Pháp chế cho ý kiến','Kiểm soát':'chờ Trưởng phòng kiểm soát','Phê duyệt':'chờ Phó Tổng Giám đốc Phạm Quốc Bảo phê duyệt và ký số','Hoàn tất':'chờ Nguyễn Thu Hà nhận kết quả'}[SIGN_ROWS[0][4]]||'';
   var atApproveStep = SIGN_ROWS[0][4]==='Phê duyệt';
   var actionBar = signed0318
-    ? '<div class="card" style="margin-top:16px"><div class="alert success">✓ '+(st0318==='Đã ký'?'Đã ký số':'Đã phê duyệt')+' — chờ Văn thư ban hành và gửi email thông báo.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="go(\'#/dashboard\')">Về Tổng quan</button></div></div>'
+    ? '<div class="card" style="margin-top:16px"><div class="alert success">✓ '+(st0318==='Đã ký'?'Đã ký số':'Đã phê duyệt')+' — chờ Nguyễn Thu Hà nhận kết quả và kết thúc hành trình.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="go(\'#/dashboard\')">Về Tổng quan</button></div></div>'
     : (st0318==='Từ chối'
       ? '<div class="card" style="margin-top:16px"><div class="alert danger">✕ Văn bản đã bị từ chối — xem lý do trong Lịch sử xử lý.</div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn primary" onclick="go(\'#/dashboard\')">Về Tổng quan</button></div></div>'
       : (atApproveStep && isApprover0318
@@ -1417,7 +1417,7 @@ function scrSignDetail(){
         : '<div class="card" style="margin-top:16px"><div class="alert info">Văn bản đang ở bước '+esc(SIGN_ROWS[0][4])+' — '+esc(stepOwner)+'. Bạn không phải người phê duyệt ở bước này.</div></div>'));
   return shell('sign',
     '<div class="crumb" style="margin-bottom:8px"><a href="#/dashboard">Tổng quan</a> <span>›</span> <a href="#/sign">Trình ký</a> <span>›</span> <b>TK-2026-0318</b></div><p style="margin:0 0 10px"><a href="#/sign">‹ Quay lại danh sách trình ký</a></p>'
-    + '<div class="page-head"><div><h1 class="h-xl">TK-2026-0318 — Hợp đồng thuê VP tầng 12</h1><p class="muted" style="margin:4px 0 0">Loại: Hợp đồng · Ưu tiên: Cao · Người gửi: Nguyễn Thu Hà</p></div><div class="actions">'+statusBadge(st0318)+' '+prioBadge('Cao')+' '+badge('Được ủy quyền','blue')+'</div></div>'
+    + '<div class="page-head"><div><h1 class="h-xl">TK-2026-0318 — Hợp đồng thuê VP tầng 12</h1><p class="muted" style="margin:4px 0 0">Loại: Hợp đồng · Ưu tiên: Cao · Người gửi: Nguyễn Thu Hà</p></div><div class="actions">'+statusBadge(st0318)+' '+prioBadge('Cao')+'</div></div>'
     + '<div class="card" style="margin-bottom:16px">'+stepper+'</div>'
     + '<div class="two-col"><div>'
     + '<div class="card" style="margin:0 0 16px"><div class="h-md" style="margin-bottom:12px">Thông tin văn bản</div><dl class="kv">'
